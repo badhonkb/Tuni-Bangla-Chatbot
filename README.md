@@ -1,82 +1,42 @@
-# TicketRoute
+# Tuni — বাংলা ব্যক্তিগত সহকারী
 
-TicketRoute is a local IT support application built with FastAPI, SQLite and the calibrated Linear SVM from the Kaggle training run. A single sign-in opens the employee or IT support workspace according to the account's role.
+টুনি বাংলা ও Banglish কমান্ড বুঝে কেনাকাটার লিস্ট আর কাজের লিস্টে আইটেম যোগ করে, দেখায়, সম্পন্ন করে এবং নিশ্চিত করার পর মুছে দেয়। ভাষার মডেল ব্রাউজারেই চলে। FastAPI ও SQL অ্যাকাউন্ট, চ্যাট, লিস্ট এবং সেটিংস সেভ করে।
 
-## Run on Windows
+## Windows-এ চালাও
 
-1. Install 64-bit Python 3.13 with the Windows Python launcher enabled.
-2. Extract the entire ZIP to a writable folder.
-3. Double-click **Start-Ticket-Desk.cmd**. On first launch, it creates a virtual environment and downloads the pinned packages. After setup, prediction and ticket storage run offline.
-4. Open http://127.0.0.1:8000/ if the browser does not open. Keep the terminal open while using TicketRoute. Press **Ctrl+C** to stop it.
+1. ZIP extract করে যে `Tuni_Chatbot` ফোল্ডারে `index.html` ও `requirements.txt` আছে, সেখানে PowerShell খোলো।
+2. Python 3.13 দিয়ে প্রথমবার dependencies install করো। এরপর অ্যাপ চালাও।
 
-To start from PowerShell, run these commands from inside the extracted TicketRoute folder.
+       py -3.13 -m pip install -r requirements.txt
+       py -3.13 start_tuni.py
 
-    py -3.13 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe launch.py
+3. ব্রাউজার না খুললে http://127.0.0.1:8000/ খোলো। **অ্যাকাউন্ট খোলো** দিয়ে শুরু করো। একই পিসিতে TicketRoute-এর সঙ্গে চালালে `py -3.13 start_tuni.py --port 8001` দিয়ে টুনির আলাদা port ব্যবহার করো।
 
-If port 8000 is in use, start on another port and open the corresponding URL.
+## SQL-এ কী থাকে
 
-    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8001
+- `accounts` ও `sessions` টেবিলে ইমেইল, salted password hash এবং সাইন-ইন সেশনের token hash থাকে।
+- `profiles`-এ নাম, থিম এবং সম্পন্ন আইটেম দেখানোর পছন্দ থাকে।
+- `list_items`-এ কাজ ও বাজারের লিস্টের আইটেম এবং তাদের অবস্থা থাকে।
+- `chat_messages`-এ ইউজার ও টুনির চ্যাটের ইতিহাস থাকে।
 
-## Deploy on Render from Docker Hub
+লোকাল ডেটাবেস ফাইল `data/tuni.sqlite3`। সাইন আউট করে বা সার্ভার রিস্টার্টের পর আবার সাইন ইন করলে আগের ডেটা পাওয়া যাবে। পুরোনো ব্রাউজার-ভিত্তিক টুনি একই ঠিকানায় ব্যবহার করা হয়ে থাকলে, অ্যাকাউন্ট তৈরির সময় চাইলে সেই ব্রাউজারের চ্যাট ও লিস্ট নিয়ে আসা যাবে। ব্রাউজার আলাদা ঠিকানার ডেটা আলাদা রাখে।
 
-1. Start Docker Desktop with Linux containers and create a `ticketroute` repository in Docker Hub. A public repository allows Render to pull the image by URL. For a private repository, add a registry credential in Render.
-2. Open a terminal in the extracted `TicketRoute` folder. Replace `YOUR_USERNAME` with your Docker Hub username and run the following commands.
+## Render-এ প্রকাশ করো
 
-       docker login
-       docker build --platform linux/amd64 -t YOUR_USERNAME/ticketroute:v1 .
-       docker push YOUR_USERNAME/ticketroute:v1
+1. ফোল্ডারের সব ফাইল একটি GitHub repo-এর মূল পেজে আপলোড করো। Render-এ **New → Blueprint** দিয়ে repo সংযোগ করো।
+2. একটি স্থায়ী PostgreSQL ডেটাবেসের connection string Render-এর `DATABASE_URL` secret হিসেবে দাও। YAML একটি Free web service তৈরি করে। Database service এবং তার খরচ তোমার বেছে নেওয়া provider-এর ওপর নির্ভর করে।
+3. Deploy Live হলে নতুন লিংকে অ্যাকাউন্ট খুলে চ্যাট ও লিস্ট টেস্ট করো। একই অ্যাকাউন্টে অন্য ব্রাউজার থেকেও সাইন ইন করে সেভ করা ডেটা দেখা যাবে।
 
-3. In the Render Dashboard, select **New → Web Service → Existing Image**. Enter `docker.io/YOUR_USERNAME/ticketroute:v1` and select **Connect**.
-4. Choose the **Free** instance type and set **Health Check Path** to `/health` under **Advanced**. Select **Deploy**, then open the service URL when the status is **Live**.
+## চ্যাট পরীক্ষা করো
 
-The image starts FastAPI on the port supplied by Render and keeps each browser's data separate. The bundled sample tickets return when the SQLite database is recreated. New tickets on a free instance can reset when the service restarts, redeploys, or spins down.
+- বাজারের লিস্টে কমলা যোগ করো
+- Bazarer liste peyara ontorbhukto koro
+- বাজারের লিস্ট দেখাও
+- বাজারের লিস্টে কমলা কেনা হয়েছে
+- বাজারের ফর্দ থেকে কমলা কেটে দাও
 
-## Create an employee account
+## Intent model
 
-On the sign-in page, select **Create account** and enter your name, work email and a password of at least eight characters. TicketRoute stores the account in SQLite with a salted password hash and immediately opens the Employee workspace. Use the same credentials to sign in again. An employee sees their own tickets, and public registration always creates employee accounts.
+Linear SVM ও word/character TF-IDF মডেল বাংলা ও Banglish কমান্ডের অর্থ অনুমান করে। Browser export Kaggle results-এর ২৮৫টি prediction পুনরুৎপাদন করেছে। Evaluation data-তে authored Tuni examples এবং Amazon MASSIVE-এর Bengali list-command subset আছে।
 
-On Render in hosted demo mode, new accounts and tickets belong to the current browser. Access to that data expires 12 hours after the last sign-in, and Render may reset its SQLite files when the service restarts.
-
-## Demo accounts
-
-| Workspace | Email | Password |
-| --- | --- | --- |
-| Employee | employee@ticketdesk.example | ticket-demo |
-| IT Support Agent | agent@ticketdesk.example | ticket-demo |
-
-The two demo buttons fill the credentials. The sample records also include employee accounts for Noor Alam and Sara Rahman, used to demonstrate separate ticket access. Keep this installation on loopback as configured. The database is created automatically at **data/ticket_desk.sqlite3**. Tickets and activity persist between restarts.
-
-## Try the ticket workflow
-
-1. Sign in as Employee and select **New ticket**.
-2. Enter “Retire a workstation” as the subject and “The device has reached end of life.” as the description. The ticket appears as **Needs review**.
-3. Sign out and sign in as IT Support Agent. Open **Review queue**, select the ticket and assign it to **EOL**.
-4. Mark it **Resolved**, write a resolution for the requester and save.
-5. Sign in as Employee again to read the note and activity. If you keep a workspace open in another tab, use **Refresh** to see the latest changes.
-
-The agent can also search and filter tickets, change the queue, reopen resolved tickets and view queue and routing analytics. The historical activity remains visible after reopening.
-
-## SQL routing analytics
-
-Open **Analytics** from the IT Support Agent workspace. FastAPI serves the report at `GET /api/analytics` using SQLite `COUNT`, `CASE`, `AVG` and `GROUP BY`. The report shows each ticket's initial routing outcome, current queue and review status, reasons for manual review, and mean prediction confidence for both initial routing paths.
-
-The override count measures tickets whose assigned queue has differed from the model's suggestion after an agent update. Mean resolution time measures elapsed time from submission to resolution for currently resolved tickets. Confidence is the model's reported probability for its suggested queue. Measuring accuracy requires verified category labels.
-
-## Routing and project files
-
-New tickets go through the original Kaggle TF-IDF and model pipeline via **helpdesk_predict.py**. Its routing configuration uses a confidence threshold of 0.425. A low-confidence result or explicit EOL request goes to manual review. The employee sees the assigned queue and activity. An agent also sees the predicted queue, score and review reason.
-
-- **app.py** contains the API, role checks and SQLite logic.
-- **web/** contains the login and dashboard interface.
-- **models/** contains the Kaggle model and routing configuration.
-- **requirements.txt** pins the Kaggle inference packages and local web server.
-- **tests/test_app.py** verifies the API and model with an isolated test database.
-
-To run the integration tests after setup, use the following commands.
-
-    .\.venv\Scripts\python.exe -m pip install httpx==0.28.1
-    .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-
-The model was trained using the [Hugging Face distribution](https://huggingface.co/datasets/tasksource/it-support-tickets) of Leonardo Santiago Benitez Pereira’s *Classification of IT Support Tickets*, [Zenodo version 2](https://doi.org/10.5281/zenodo.7648117), CC BY 4.0.
+MASSIVE attribution: FitzGerald et al., ACL 2023, https://aclanthology.org/2023.acl-long.235/ — CC BY 4.0, https://creativecommons.org/licenses/by/4.0/.

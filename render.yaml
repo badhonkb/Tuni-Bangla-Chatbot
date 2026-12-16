@@ -1,14 +1,14 @@
 services:
   - type: web
-    name: ticketroute
+    name: tuni
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: >-
-      python -m uvicorn app:app --host 0.0.0.0 --port "$PORT"
+      python -m uvicorn server:app --host 0.0.0.0 --port "$PORT"
     healthCheckPath: /health
     envVars:
-      - key: TICKETROUTE_HOSTED_DEMO
+      - key: TUNI_REQUIRE_POSTGRES
         value: "1"
-      - key: TICKET_DESK_DB
-        value: /tmp/ticketroute/seed.sqlite3
+      - key: DATABASE_URL
+        sync: false

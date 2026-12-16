@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f8f7">
+  <meta name="description" content="টুনির সঙ্গে বাংলায় চ্যাট করে আজকের কাজ ও বাজারের লিস্ট গুছিয়ে রাখো।">
+  <title>টুনি — বাংলা সহকারী</title>
+  <link rel="preload" as="font" href="assets/NotoSansBengali-Regular.ttf" type="font/ttf" crossorigin>
+  <link rel="preload" as="font" href="assets/NotoSansBengali-Bold.ttf" type="font/ttf" crossorigin>
+  <link rel="preload" as="image" href="assets/tuni.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="bird brand-bird" aria-hidden="true"></div>
+        <span class="wordmark">টুনি</span>
+        <span class="brand-detail">বাংলা সহকারী</span>
+      </div>
+      <div class="utilities">
+        <div class="date"><span data-icon="CalendarDays"></span><time id="date"></time></div>
+        <button class="icon-button" id="help" aria-label="ব্যবহারের নিয়ম" title="ব্যবহারের নিয়ম" hidden><span data-icon="CircleHelp"></span></button>
+        <button class="icon-button" id="theme" aria-label="ডার্ক মোড" title="ডার্ক মোড" hidden><span data-icon="Moon"></span></button>
+        <button id="profile" aria-label="প্রোফাইল ও সেটিংস" title="প্রোফাইল ও সেটিংস" hidden><span id="initial"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap auth-screen" id="auth-screen" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <h1 id="auth-title">সাইন ইন করো</h1>
+      <p class="secondary-text">নিজের চ্যাট আর লিস্ট দেখতে টুনি অ্যাকাউন্ট ব্যবহার করো।</p>
+      <form id="auth-form" class="auth-form">
+        <label id="auth-name-field" class="field" hidden>তোমার নাম<input id="auth-name" autocomplete="name" maxlength="50"></label>
+        <label class="field">ইমেইল<input id="auth-email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label class="field">পাসওয়ার্ড<input id="auth-password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <p id="auth-password-help" class="secondary-text" hidden>কমপক্ষে ৮ অক্ষর ব্যবহার করো।</p>
+        <label class="restore-choice" id="restore-choice" hidden><input id="restore-data" type="checkbox"> এই ব্রাউজারের আগের চ্যাট ও লিস্ট নিয়ে আসো</label>
+        <p class="field-error" id="auth-error" role="alert" hidden></p>
+        <button id="auth-submit" class="primary" type="submit" disabled>সাইন ইন</button>
+        <button id="auth-toggle" class="secondary" type="button" disabled>অ্যাকাউন্ট খোলো</button>
+      </form>
+    </div>
+  </section>
+
+  <main class="wrap" id="app-main" hidden>
+    <div class="sync-warning" id="sync-warning" hidden>
+      <span id="sync-message" role="status"></span>
+      <button id="sync-action" type="button" class="secondary">আবার চেষ্টা করো</button>
+    </div>
+    <nav class="tabs" aria-label="প্রধান মেনু">
+      <button aria-controls="chat" aria-pressed="true" id="chat-tab"><span data-icon="MessageCircleMore"></span>চ্যাট</button>
+      <button aria-controls="lists" aria-pressed="false" id="lists-tab"><span data-icon="ListChecks"></span>আমার লিস্ট</button>
+    </nav>
+    <div class="workspace" id="workspace" data-mobile="chat">
+      <section class="panel chat-panel" id="chat" aria-label="টুনির সঙ্গে চ্যাট">
+        <div class="welcome">
+          <div class="scenery" aria-hidden="true"></div>
+          <div class="greeting">
+            <h1 id="hello">হ্যালো, বাঁধন!</h1>
+            <p>আজ কীভাবে সাহায্য করতে পারি?</p>
+          </div>
+        </div>
+        <div id="messages" class="messages" role="log" aria-label="কথোপকথন" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+        <div class="chat-controls">
+          <div class="shortcuts">
+            <button class="shortcut" id="get-tasks"><span data-icon="ListChecks"></span>আজকের কাজ দেখাও</button>
+            <button class="shortcut" id="get-shopping"><span data-icon="ShoppingBasket"></span>বাজারের লিস্ট দেখাও</button>
+          </div>
+          <form class="composer" id="composer">
+            <textarea id="input" aria-label="টুনিকে মেসেজ দাও" placeholder="কী করতে চাও লিখো..." rows="1" maxlength="500" required></textarea>
+            <button class="send primary" type="submit" aria-label="পাঠাও"><span class="send-label">পাঠাও</span><span data-icon="Send"></span></button>
+          </form>
+        </div>
+      </section>
+      <section class="panel list-panel" id="lists" aria-labelledby="lists-heading">
+        <div class="list-title">
+          <h2 id="lists-heading">আমার লিস্ট</h2>
+          <button class="primary add" id="add"><span data-icon="Plus"></span>যোগ করো</button>
+        </div>
+        <div class="list-scroll" id="list-scroll">
+          <section class="list-group" id="tasks">
+            <button class="group-header" aria-expanded="true" aria-controls="tasks-rows" id="tasks-toggle">
+              <span class="category-icon"><span data-icon="Sun"></span></span>
+              <span class="category-name">আজকের কাজ</span>
+              <span id="tasks-count" class="count"></span>
+              <span data-icon="ChevronDown"></span>
+            </button>
+            <div class="track"><div id="tasks-progress"></div></div>
+            <div class="rows" id="tasks-rows"></div>
+          </section>
+          <section class="list-group" id="shopping">
+            <button class="group-header" aria-expanded="true" aria-controls="shopping-rows" id="shopping-toggle">
+              <span class="category-icon"><span data-icon="ShoppingBasket"></span></span>
+              <span class="category-name">বাজারের লিস্ট</span>
+              <span id="shopping-count" class="count"></span>
+              <span data-icon="ChevronDown"></span>
+            </button>
+            <div class="track"><div id="shopping-progress"></div></div>
+            <div class="rows" id="shopping-rows"></div>
+          </section>
+        </div>
+        <label class="hide-done">
+          <input id="hideDone" type="checkbox" role="switch">
+          <span class="toggle"></span>সম্পন্ন আইটেম লুকাও
+        </label>
+      </section>
+    </div>
+  </main>
+
+  <div class="menu" id="item-menu" hidden>
+    <button id="edit-item"><span data-icon="Pencil"></span>নাম বদলাও</button>
+    <button class="danger" id="delete-item"><span data-icon="Trash2"></span>মুছে ফেলো</button>
+  </div>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <div class="dialog-head">
+      <h2 id="edit-title">নতুন আইটেম</h2>
+      <button class="icon-button" data-close aria-label="বন্ধ করো"><span data-icon="X"></span></button>
+    </div>
+    <form id="item-form">
+      <div class="field-row" id="type-choice">
+        <label><input type="radio" name="group" value="tasks" checked><span><span data-icon="Sun"></span>আজকের কাজ</span></label>
+        <label><input type="radio" name="group" value="shopping"><span><span data-icon="ShoppingBasket"></span>বাজারের লিস্ট</span></label>
+      </div>
+      <label class="field">নাম<input type="text" id="item-name" maxlength="140" autocomplete="off" required placeholder="যেমন, বই পড়া"></label>
+      <p class="field-error" id="item-error" role="alert"></p>
+      <div class="dialog-buttons">
+        <button type="button" data-close class="secondary">বাতিল</button>
+        <button class="primary" id="save-item" type="submit">যোগ করো</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <h2 id="help-title">টুনিকে কীভাবে বলবে?</h2>
+      <button class="icon-button" data-close aria-label="বন্ধ করো"><span data-icon="X"></span></button>
+    </div>
+    <p class="secondary-text">একটি উদাহরণ বেছে নিয়ে নিজের মতো লিখে পাঠাও।</p>
+    <div class="examples" id="examples">
+      <button>আজকের কাজে বই পড়া যোগ করো</button>
+      <button>শপিং লিস্টে কমলা অন্তর্ভুক্ত করো</button>
+      <button>আজ কী কী কাজ বাকি আছে?</button>
+      <button>DBMS পড়া শেষ করেছি</button>
+      <button>বাজারের লিস্ট থেকে ডিম বাদ দাও</button>
+      <button lang="bn-Latn">Bazarer liste peyara ontorbhukto koro</button>
+    </div>
+    <p class="secondary-text">বাংলা ও Banglish নির্দেশ দিয়ে কাজ আর কেনাকাটার লিস্ট গুছিয়ে রাখো। তোমার চ্যাট আর লিস্ট অ্যাকাউন্টে সেভ থাকে।</p>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title">প্রোফাইল ও সেটিংস</h2>
+      <button class="icon-button" data-close aria-label="বন্ধ করো"><span data-icon="X"></span></button>
+    </div>
+    <form id="name-form">
+      <label class="field">তোমার নাম<input type="text" id="user-name" maxlength="50" required autocomplete="given-name"></label>
+      <div class="dialog-buttons"><button class="primary" type="submit">সেভ করো</button></div>
+    </form>
+    <div class="settings-actions">
+      <button id="clear-chat"><span data-icon="Eraser"></span>চ্যাট মুছে ফেলো</button>
+      <button id="reset-demo"><span data-icon="RotateCcw"></span>ডেমো আবার শুরু করো</button>
+      <button id="sign-out">সাইন আউট</button>
+    </div>
+    <p class="secondary-text" id="account-email"></p>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message" class="secondary-text"></p>
+    <div class="dialog-buttons">
+      <button data-close class="secondary" autofocus>বাতিল</button>
+      <button id="confirm-btn" class="primary"></button>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" hidden>ফিরিয়ে আনো</button></div>
+  <noscript>টুনি চালাতে তোমার ব্রাউজারে JavaScript চালু করো।</noscript>
+</body>
+</html>
